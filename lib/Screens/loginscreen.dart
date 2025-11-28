@@ -1,7 +1,12 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:groc_app/API/api.dart';
+import 'package:groc_app/Models/loginuser.dart';
 import 'package:groc_app/Screens/customerdashboard.dart';
+import 'package:groc_app/Screens/registerShop.dart';
 import 'package:groc_app/Screens/shopkeeperdasboard.dart';
 import 'package:groc_app/Screens/signupscreen.dart';
+import 'package:http/http.dart' as http;
 
 class LoginScreen extends StatefulWidget {
   @override
@@ -63,20 +68,46 @@ class _LoginScreenState extends State<LoginScreen> {
                   SizedBox(
                     width: double.infinity,
                     child: ElevatedButton(
-                      onPressed: () {
+                      onPressed: () async {
                         if (_formKey.currentState!.validate()) {
-                          // Dummy redirection (you will replace with real login logic)
-                          if (usernameController.text == "customer") {
-                            Navigator.push(
+                  var response=await     API().LoginUser(usernameController.text, passwordController.text);
+                       if(response.statusCode==203)
+                       {
+                                     ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                              content: Text("Invalid user name or password!")),
+                        );
+                       }
+                       else if(response.statusCode==200)
+                       {
+                           String userJsonString=response.body;
+                           var userJson=jsonDecode(userJsonString);
+                         var user=  Logedinuser.fromMap(userJson);
+                         if(user.role==2)
+                         {
+                                       Navigator.push(
                                 context,
                                 MaterialPageRoute(
                                     builder: (_) => CustomerDashboard()));
-                          } else {
-                            Navigator.push(
+                         }
+                         else if(user.role==1 && user.shopid==null)
+                         {
+                                   Navigator.push(
                                 context,
                                 MaterialPageRoute(
-                                    builder: (_) => ShopkeeperDashboard()));
-                          }
+                                    builder: (_) => RegisterShop(user: user)));
+                         }
+                         else{
+                             Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                    builder: (_) => ShopkeeperDashboard(user: user,)));
+          
+
+                         }
+                       }
+                      
+                         
                         }
                       },
                       child: Text("Login"),

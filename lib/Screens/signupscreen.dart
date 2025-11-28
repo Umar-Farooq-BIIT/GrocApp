@@ -57,17 +57,7 @@ class _SignupScreenState extends State<SignupScreen> {
                       : null,
                 ),
 
-                 SizedBox(height: 20),
-
-                // City
-                TextFormField(
-                  controller: cityController,
-                  decoration: InputDecoration(labelText: "City"),
-             
-                  validator: (value) => value!.length < 4
-                      ? "Enter City"
-                      : null,
-                ),
+                
                 SizedBox(height: 20),
 
                 // Confirm Password
@@ -81,6 +71,17 @@ class _SignupScreenState extends State<SignupScreen> {
                           : null,
                 ),
                 SizedBox(height: 20),
+                 
+
+                // City
+                TextFormField(
+                  controller: cityController,
+                  decoration: InputDecoration(labelText: "City"),
+             
+                  validator: (value) => value!.length < 4
+                      ? "Enter City"
+                      : null,
+                ),
 
                 // Role Selection
                 Text(
@@ -111,31 +112,35 @@ class _SignupScreenState extends State<SignupScreen> {
                   child: ElevatedButton(
                     onPressed: () async{
                       if (_formKey.currentState!.validate()) {
-                        User user=User(city: cityController.text,
-                        password: passwordController.text,
+                        
+                        User newUser=User(city: cityController.text,
                         userName: usernameController.text,
-                        role:role=="Customer"?1:2 );
-                  var response=     await Api().createAccount(user);
-                  if(response.statusCode==201){
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                              content: Text("Account created successfully!")),
-                        );
-                        Navigator.pop(context);
-                  }
-                  else if(response.statusCode==500){
-                    ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                              content: Text("user Name exsists!")),
-                        );
+                        password: passwordController.text,
+                        role: role=="Customer"?1:2);
 
-                  }
-                  else{
-                    ScaffoldMessenger.of(context).showSnackBar(
+                 http.Response response=await      API().createUserAccount(newUser);
+                 if(response.statusCode==201){
+                   ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
-                              content: Text("Error occured")),
+                              content: Text("ACCOUNT CREATED!")),
                         );
-                  }
+                        Navigator.pop(  context);
+
+                 }
+                 else if(response.statusCode==500){
+                   ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                              content: Text("USER Name ALREADY CREATED!")),
+                        );
+                       
+                 }
+                 else{
+                   ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                              content: Text("Error Occured..!")),
+                        );
+                       
+                 }                        
                       }
                     },
                     child: Text("Create Account"),
